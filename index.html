@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roberto Rizza website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful but tidy, an academic portfolio you visit like a tiny RPG
+   IDEA: a pixel-art island village; each building is a section of the site
+   PICTURE: the playable village filling the whole screen, interiors as backdrops
+   COLOUR and TYPE: sea #2e86ab, lemon #f4d35e, terracotta #e07a5f, deep teal bars; Patrick Hand + Work Sans
+   LAYOUT: thin top bar, full-screen stage, panel as bottom sheet on mobile and side sheet on desktop */
+:root{color-scheme:dark;--bar:#0f3b47;--ink:#f4efe6;--mute:#b9cfd1;--lemon:#f4d35e;--terra:#e07a5f;--paper:#fffaf0;--deep:#14343c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{font-synthesis:none}
+body{margin:0;background:#2e86ab;color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.px{font-family:"Patrick Hand",cursive}
+.bar{position:absolute;top:0;right:0;pointer-events:none;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(14px,env(safe-area-inset-right)) 8px 14px;padding-top:max(8px,env(safe-area-inset-top));z-index:5}
+.bar .btn{pointer-events:auto}
+body.textmode .bar{display:none}
+.who{display:flex;flex-direction:column;line-height:1.15}
+.who b{font:700 23px "Patrick Hand",cursive}
+.who span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{font:600 18px "Patrick Hand",cursive;background:var(--lemon);color:#1d1d1d;border:3px solid #1d1d1d;border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer;box-shadow:0 3px 0 #0006;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+.stage{position:relative;flex:1;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+.welcome{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,380px);background:var(--paper);color:var(--deep);border:4px solid #1d1d1d;border-radius:12px;padding:18px 20px;box-shadow:0 8px 0 #0005;pointer-events:none;text-align:center;transition:opacity .25s,transform .25s}
+.welcome h1{font:700 31px/1.1 "Patrick Hand",cursive;margin:0 0 8px}
+.welcome p{margin:0 0 8px}
+.welcome .go{font:600 19px "Patrick Hand",cursive;color:#b5462d;margin:10px 0 0}
+.welcome.hide{opacity:0;transform:translate(-50%,-46%)}
+.prompt{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--lemon);color:#1d1d1d;font:600 18px "Patrick Hand",cursive;padding:6px 14px;border-radius:6px;border:3px solid #1d1d1d;display:none;white-space:nowrap;pointer-events:none}
+.hint{position:absolute;left:12px;bottom:12px;font:17px "Patrick Hand",cursive;background:#000a;color:#fff;padding:4px 10px;border-radius:6px;pointer-events:none;display:none}
+@media(hover:hover) and (pointer:fine){.hint{display:block}}
+.fade{position:absolute;inset:0;background:#0b1e24;opacity:0;pointer-events:none;transition:opacity .18s}
+.fade.on{opacity:1}
+body.inside .bar,body.inside .hint{display:none}
+.panel{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-height:69%;display:flex;flex-direction:column;background:var(--paper);color:var(--deep);border:4px solid #1d1d1d;border-radius:14px;box-shadow:0 8px 0 #0005;transform:translateY(115%);transition:transform .25s ease;z-index:3}
+.panel.open{transform:none}
+.ph{display:flex;align-items:center;gap:12px;padding:14px 14px 10px 18px;border-bottom:2px dashed #1d1d1d33}
+.ph div{flex:1}
+.tag{display:inline-block;font:600 16px "Patrick Hand",cursive;background:var(--lemon);color:#1d1d1d;padding:1px 8px;border-radius:4px}
+.ph h2{font:700 31px/1.1 "Patrick Hand",cursive;margin:4px 0 0}
+.x{flex:none;width:46px;height:46px;border-radius:10px;border:3px solid #1d1d1d;background:var(--terra);color:#fff;font:700 26px "Patrick Hand",cursive;cursor:pointer;box-shadow:0 3px 0 #0006}
+.x:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+.list{list-style:none;margin:0;padding:8px 12px 14px;overflow:auto}
+@media(min-width:760px) and (orientation:landscape){.list{padding:8px 24px 20px}.ph{padding:18px 24px 12px 28px}}
+.it{border-bottom:1px solid #1d1d1d1a}
+.it:last-child{border-bottom:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:10px 8px;background:none;border:0;color:inherit;font:600 17px "Work Sans";text-align:left;text-decoration:none;cursor:pointer;border-radius:8px}
+.row:hover{background:#14343c0d}
+.row .ch{font-family:"Patrick Hand",cursive;color:#b5462d;transition:transform .2s}
+.row[aria-expanded=true] .ch{transform:rotate(90deg)}
+.row.static{cursor:default}.row.static:hover{background:none}
+.soon{font:500 14px "Patrick Hand",cursive;background:#14343c14;color:#14343c;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.sec{font:600 19px "Patrick Hand",cursive;color:#b5462d;padding:18px 8px 6px;border-bottom:2px solid #1d1d1d26}
+.prof{display:flex;gap:14px;align-items:flex-start;padding:12px 8px 4px}
+.prof b{font-size:18px}.prof p{margin:2px 0;font-size:15px}
+.av{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;background:#14343c;color:#f4d35e;display:grid;place-items:center;font:700 26px "Patrick Hand",cursive;border:3px solid #1d1d1d}
+.blk{padding:14px 8px 4px}.blk h3{font:600 19px "Patrick Hand",cursive;color:#b5462d;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid #1d1d1d26}.blk ul{margin:0;padding-left:20px}.blk li{margin:4px 0}
+.pubs li{margin:8px 0;line-height:1.45}
+.tagx{display:inline-block;font:500 14px "Patrick Hand",cursive;background:#14343c14;color:#14343c;padding:1px 7px;border-radius:4px;white-space:nowrap}.tagx.win{background:#f4d35e;color:#1d1d1d}
+.embed{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#14343c;border:3px solid #1d1d1d;margin-bottom:8px}.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.nofr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:12px}.nofr span{font:600 22px "Patrick Hand",cursive}.nofr small{color:#b9cfd1}.nofr .btn{text-decoration:none;color:#1d1d1d}
+.contacts{margin:6px 0 4px}.contacts dt{font:600 18px "Patrick Hand",cursive;color:#b5462d;margin-top:14px}.contacts dt:first-child{margin-top:0}.contacts dd{margin:2px 0 0;padding-bottom:12px;border-bottom:1px solid #1d1d1d1a;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:16px}.contacts .cv{overflow-wrap:anywhere}.contacts .ca{display:flex;align-items:center;gap:12px}.contacts .copy{margin:0}.intro a,.blk a{color:#b5462d;font-weight:600}.contacts a{color:#7f2f1d;font-weight:600}
+.intro{padding:4px 8px 6px}.intro p{margin:0}
+.tv .tvsec{font:600 19px "Patrick Hand",cursive;color:var(--mute);margin:18px 0 6px}
+.det{padding:0 8px 14px}
+.det p{margin:0 0 8px}.det ul{margin:0 0 8px;padding-left:20px}
+.det a,.row a{color:#b5462d;font-weight:600}
+.small{font-size:14px;color:#4a5d62}
+.copy{font:600 16px "Patrick Hand",cursive;background:#14343c;color:#fff;border:0;border-radius:6px;padding:6px 10px;min-height:34px;cursor:pointer;margin-left:6px}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.textview{position:absolute;inset:0;overflow:auto;background:#0f3b47;color:var(--ink);z-index:4;opacity:0;pointer-events:none;transition:opacity .25s}
+.textview.on{opacity:1;pointer-events:auto}
+.tv{max-width:760px;margin:0 auto;padding:28px max(5vw,18px) 60px}
+.tv h2{font:700 clamp(34px,6vw,40px)/1.05 "Patrick Hand",cursive;margin:0 0 6px}
+.tv h3{font:700 26px "Patrick Hand",cursive;color:var(--lemon);margin:28px 0 8px;padding-top:18px;border-top:1px solid #ffffff22}
+.tv h4{margin:14px 0 4px;font-size:17px}
+.tv p,.tv ul{margin:0 0 8px}.tv a{color:var(--lemon)}
+@media(min-width:760px) and (orientation:landscape){
+  .panel{right:auto;left:16px;top:16px;bottom:16px;width:clamp(420px,60%,780px);max-height:none;transform:translateX(-115%)}
+  .panel.open{transform:none}
+}
+@media(prefers-reduced-motion:reduce){.panel,.fade,.welcome,.textview,.row .ch{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+    <button class="btn" id="textBtn">Text version</button>
+</header>
+<div class="stage" id="stage">
+  <canvas id="game" tabindex="0" aria-label="Village map. Buildings: About me, Research, Games, Projects, Contact. Tap a building to enter."></canvas>
+  <div class="welcome" id="welcome">
+    <h1>Welcome to my village!</h1>
+    <p>I'm Roberto Rizza, PhD Candidate in Computer Science at the University of Catania.</p>
+    <p class="go" id="goTxt">Tap anywhere to start.</p>
+  </div>
+  <div class="hint" id="hint">Click a building · WASD to walk · E to enter</div>
+  <div class="prompt" id="prompt"></div>
+  <aside class="panel" id="panel" role="dialog" aria-labelledby="pTitle">
+    <div class="ph"><div><span class="tag" id="pTag"></span><h2 id="pTitle"></h2></div><button class="x" id="x" aria-label="Leave the building">✕</button></div>
+    <ul class="list" id="pList"></ul>
+  </aside>
+  <div class="fade" id="fade"></div>
+  <section class="textview" id="textview" aria-hidden="true">
+    <div class="tv">
+      <button class="btn" id="backBtn">← Back to the village</button>
+      <h2 style="margin-top:22px">Roberto Rizza</h2>
+      <p style="color:var(--mute)">PhD Candidate in Computer Science, University of Catania · AI &amp; Serious Games</p>
+      <div id="tvBody"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+/* ================= CONTENT ================= */
+const L={
+  email:"rizzaroberto1919@hotmail.com",
+  linkedin:"https://www.linkedin.com/in/roberto-rizza-48b863268/",
+  instagram:"https://www.instagram.com/robertobonnirizza/",
+  scholar:"https://scholar.google.com/citations?user=xLnk2ksAAAAJ&hl=en",
+  gh1:"https://github.com/RizzaRoberto/fasterrcnn-retinanet-african-wildlife-detection",
+  gh2:"https://github.com/RizzaRoberto/python_visibility_graph",
+  gh3:"https://github.com/RizzaRoberto/matlab_video_stabilization_motionVectorIntegration",
+  mp1:"https://my.matterport.com/show/?m=vdvKMp8YwBf",
+  mp2:"https://my.matterport.com/show/?m=N6b9EzjqGm2"
+};
+const C={
+  home:{name:"About me",tag:"Profile · Skills · Events",title:"About me",items:[
+    {profile:1},
+    {block:"Skills",html:`<ul><li><b>AI:</b> Deep Learning, Computer Vision, Large Language Models, Retrieval-Augmented Generation</li><li><b>3D digitization:</b> laser scanning, photogrammetry, mesh processing, 3D printing</li><li><b>Game development:</b> Unity, Game Design, VR/AR, Gamification, Game-Based Learning</li><li><b>Programming:</b> Python, R, JavaScript, C#</li></ul>`},
+    {block:"Education",html:`<ul><li><b>PhD in Computer Science</b>, University of Catania (ongoing)</li><li><b>Master's Degree in Computer Science (LM-18)</b>, University of Catania, 110/110 cum laude. Thesis: <i>EduQuest: a framework for creating serious games to enhance cultural heritage</i></li><li><b>Bachelor's Degree in Computer Science (L-31)</b>, University of Catania. Thesis: <i>Serious games: learning cultural heritage through the virtual</i></li></ul>`},
+    {block:"Awards",html:`<ul><li><b>Best Paper Award, 2nd place (SCI track)</b>, SSD'26 conference, Catania, for <i>Laser scanning vs photogrammetry for metric and color recording: the Iulia Florentina inscription</i></li><li><b>University of Catania thesis prize</b> (University Museum System, SiMuA, theme "Digitalization, museum fruition and accessibility"), for the EduQuest thesis proposal</li></ul>`},
+    {block:"Events and activities",html:`<ul><li><b>Web chair</b>, STAG 2026 conference, Catania: development and management of the official website</li><li><b>Organizing committee</b>, SSD'26 conference, Catania: logistics and graphic design of poster, logo, brochure and flyers</li><li><b>Organizer and tutor</b>, CHaRMED Summer School (Cultural Heritage and Environment: Resources, Materials and Devices), Marsala: hands-on session on 3D digital reconstruction of archaeological finds with the Artec Eva scanner</li><li><b>Communication and digital support</b>, Summer School "Materials, techniques and devices for Cultural Heritage and the Environment" (IPLAB)</li><li><b>Exhibition stand with interactive demos</b>, PNRR Village, Città della Scienza, Catania</li><li><b>Exhibition stand with interactive demos</b>, European Researchers' Night (SHARPER Night), Catania</li></ul>`}
+  ]},
+  research:{name:"Research",tag:"Publications · Talks",title:"Research",items:[
+    {html:`<p>I work on serious games for cultural heritage, and on how artificial intelligence can make them smarter, more accessible and more engaging.</p><ul><li><b>AI for serious games:</b> Retrieval-Augmented Generation and conversational systems based on Large Language Models to guide visitors through digital experiences.</li><li><b>Immersive experiences:</b> virtual tours and serious games in Unity, adapted to VR headsets and augmented reality.</li><li><b>3D digitization:</b> laser scanning and photogrammetry of artifacts, color-accurate textures and 3D printing.</li><li><b>Computer vision:</b> color fidelity of digital images and visual localization of visitors inside museums.</li></ul>`},
+    {block:"Research grants",html:`<ul><li><i>Enhancement of Digital Technologies for Innovative Cultural Heritage Experiences</i> (ongoing)</li><li><i>Development of interactive digital environments: a framework for the design of serious games</i></li><li><i>Advanced technologies and systems for optimizing color rendering in images, also in serious game environments</i> (CLEAR project)</li></ul><p class="small">University of Catania, scientific supervisor Prof. Filippo Stanco.</p>`},
+    {block:"Journal articles",html:`<ul class="pubs"><li><b>Rizza, R.</b>, Trapani, P., Vaccaro, M., Allegra, D., Pappalardo, E., Gueli, A. M., Stanco, F. <i>Experiencing a Serious Game for the Norman Castle of Aci Castello: A Pilot Project.</i> Heritage, 9(3), 117.</li><li>Barbagallo, S. P., <b>Rizza, R.</b>, Stanco, F. <i>Game Literacy and Cultural Heritage: Serious Games and Storytelling as Transmedia Educational Tools.</i> Journal of Inclusive Methodology and Technology in Learning and Teaching, 5(3).</li></ul>`},
+    {block:"Conference proceedings",html:`<ul class="pubs"><li>Litrico, G., <b>Rizza, R.</b>, Litrico, M., Allegra, D., Gueli, A. M., Stanco, F. <i>Where Am I in the Museum? Metadata-Driven Visual Localization via Image Retrieval from 360-degree LiDAR scans.</i> PRESTIGE Workshop, ICPR 2026, Lyon. <span class="tagx">Accepted</span></li><li><b>Rizza, R.</b>, Barbagallo, S. P., Allegra, D., Gueli, A. M., Stanco, F. <i>A Retrieval-Based Framework for Accessible Augmented Reality in Cultural Heritage.</i> Proceedings of the SSD Conference. <span class="tagx">In press</span></li><li>Trapani, P., <b>Rizza, R.</b>, Allegra, D., Gueli, A. M., Stanco, F. <i>Laser Scanning vs Photogrammetry for Metric and Color Recording: The Iulia Florentina Inscription.</i> Proceedings of the SSD Conference. <span class="tagx">In press</span> <span class="tagx win">Best Paper Award, 2nd place</span></li><li>Barbagallo, S. P., <b>Rizza, R.</b>, Allegra, D., Gueli, A. M., Stanco, F. <i>A Modular AI-Powered Framework for Semantic Retrieval and Dialogue in Serious Games for Cultural Heritage.</i> Image Analysis and Processing – ICIAP 2025 Workshops, Springer, pp. 284–295.</li></ul>`},
+    {block:"Abstracts",html:`<ul class="pubs"><li><b>Rizza, R.</b>, Barbagallo, S. P., Gueli, A. M., Stanco, F. <i>AdaptSG: A Framework for AI-Driven Adaptive Serious Games in Cultural Heritage Museums.</i> National conference "Gli Stati Generali del Patrimonio Culturale tra Nuove Tecnologie, Intelligenza Artificiale e Sviluppo Sostenibile" (TICHE), Naples. <span class="tagx">In press</span></li></ul>`},
+    {h:"Profiles"},{t:"Google Scholar",href:L.scholar},{t:"ORCID",href:"https://orcid.org/0009-0005-5519-1494"},{t:"ResearchGate",href:"https://www.researchgate.net/scientific-contributions/Roberto-Rizza-2336837474"},{t:"Scopus",href:"https://www.scopus.com/authid/detail.uri?authorId=60348668200"},
+    {block:"Talks and conferences",html:`<ul class="pubs"><li><b>TICHE, "Gli Stati Generali del Patrimonio Culturale"</b>, Naples: <i>AdaptSG: a framework for AI-driven adaptive serious games in museums</i></li><li><b>SSD'26</b>, Catania: <i>Laser Scanning vs Photogrammetry for Metric and Color Recording: The Iulia Florentina Inscription</i> <span class="tagx win">Best Paper Award, 2nd place</span></li><li><b>SSD'26</b>, Catania: <i>A Retrieval-Based Framework for Accessible Augmented Reality in Cultural Heritage</i></li><li><b>"Innovative Solutions for Cultural Heritage" (SAMOTHRACE)</b>, Turin: <i>Serious games, virtual reality and accessibility tools for museum experiences</i></li><li><b>"From Past to Future: Cultural Heritage Powered by Technology" (SAMOTHRACE)</b>, Syracuse: <i>From the museum to the Living Lab: digital technologies and accessibility for the heritage of Aci Castello</i></li><li><b>SIREM 2025, "Ibridazioni feconde"</b>: <i>Game Literacy and Cultural Heritage: Serious Games and Storytelling as Transmedia Educational Tools</i></li><li><b>ICIAP 2025 Workshops</b>, Rome: <i>A Modular AI-Powered Framework for Semantic Retrieval and Dialogue in Serious Games for Cultural Heritage</i></li><li><b>"2nd year: experimental prototypes demo showcase" (SAMOTHRACE)</b>, Catania: <i>HeriQuest: a serious game for the valorization and fruition of the Norman Castle</i></li></ul>`}
+  ]},
+  arcade:{name:"Games",tag:"Play my games",title:"Games",items:[
+    {t:"Scavo in 3D (Excavation in 3D)",d:`<p>A mixed-reality archaeology game: free an artifact from the rock layer by layer without breaking it. Dig with the drill, switch between three tools and use the scanner to see what lies inside the rock, keeping an eye on the artifact's integrity. Multiple levels, with an AR mode.</p><p><span class="tagx win">Playable now</span></p>`,game:"https://rizzaroberto.github.io/Dig_Game/"},
+    {t:"HeriQuest",d:`<p>A serious game for the valorization and fruition of the Norman Castle of Aci Castello, developed within the SAMOTHRACE project. A pilot study on the game was published in the journal <i>Heritage</i>.</p><p><span class="tagx">Playable version coming soon</span></p>`},
+    {t:"A State of Limbo",d:`<p>A horror video game made with Unity by a team representing the Computer Science course. I designed AI systems for game behaviours and adaptive mechanics, the Quick Time Events, and worked on the overall game design.</p><p><span class="tagx">Playable version coming soon</span></p>`,link:["https://www.lasicilia.it/tech/a-state-of-limbo-come-horror-la-ricerca-della-verita-892081/","Read the article on La Sicilia ↗"]}
+  ]},
+  lab:{name:"Projects",tag:"3D models · Virtual tours · Code",title:"Projects",items:[
+    {h:"3D models"},{t:"Sketchfab profile",ph:1},
+    {h:"Virtual tours"},{t:"Norman Castle of Aci Castello",tour:"vdvKMp8YwBf"},{t:"Museum of Archaeology of the University of Catania (MAUC)",tour:"N6b9EzjqGm2"},
+    {h:"Frameworks"},
+    {t:"EduQuest",d:`<p>A framework for creating serious games that enhance cultural heritage, developed for my Master's thesis. The thesis proposal won a University of Catania prize (University Museum System, SiMuA).</p>`},
+    {h:"Code"},
+    {t:"Object Detection",d:`<p>Faster R-CNN and RetinaNet for African wildlife detection.</p>`,link:[L.gh1,"View on GitHub ↗"]},
+    {t:"Path Planning",d:`<p>Path planning with visibility graphs, in Python.</p>`,link:[L.gh2,"View on GitHub ↗"]},
+    {t:"Video Stabilization",d:`<p>Video stabilization through motion vector integration, in MATLAB.</p>`,link:[L.gh3,"View on GitHub ↗"]}
+  ]},
+  post:{name:"Contact",tag:"Get in touch",title:"Contact",items:[
+    {html:`<dl class="contacts">
+      <dt>Email</dt><dd><span class="cv">${L.email}</span><span class="ca"><button class="copy" data-copy="${L.email}">Copy</button><a href="mailto:${L.email}">Write me ↗</a></span></dd>
+      <dt>LinkedIn</dt><dd><a href="${L.linkedin}" target="_blank" rel="noopener">roberto-rizza ↗</a></dd>
+      <dt>Google Scholar</dt><dd><a href="${L.scholar}" target="_blank" rel="noopener">Roberto Rizza ↗</a></dd>
+      <dt>Instagram</dt><dd><a href="${L.instagram}" target="_blank" rel="noopener">@robertobonnirizza ↗</a></dd>
+    </dl>`}
+  ]}
+};
+const CAN_EMBED=/github\.io$|^localhost$|^127\./.test(location.hostname);
+const ORDER=["home","research","arcade","lab","post"];
+const PROFILE=`<img class="av" src="me.webp" alt="Roberto Rizza" width="64" height="64"><div><b>Roberto Rizza</b><p>PhD Candidate in Computer Science, University of Catania</p></div>`;
+const INTERESTS=`<p>I'm Roberto, a computer scientist who has always loved video games. Today that passion is also my work: I design and develop video games, serious games, 2D/3D graphics and artificial intelligence systems.</p>`;
+const itemHTML=(it,i)=>it.profile?`<li class="prof">${PROFILE}</li><li class="intro">${INTERESTS}</li>`
+  :it.game?`<li class="it"><button class="row" aria-expanded="false" aria-controls="d${i}">${it.t}<span class="ch">▸</span></button><div class="det" id="d${i}" hidden>${it.d}<div class="embed game" data-game="${it.game}"></div><p><a href="${it.game}" target="_blank" rel="noopener">Open full screen ↗</a></p></div></li>`
+  :it.tour?`<li class="it"><button class="row" aria-expanded="false" aria-controls="d${i}">${it.t}<span class="ch">▸</span></button><div class="det" id="d${i}" hidden><div class="embed" data-tour="${it.tour}"></div><p><a href="https://my.matterport.com/show/?m=${it.tour}" target="_blank" rel="noopener">Open full screen ↗</a></p></div></li>`
+  :it.block?`<li class="blk"><h3>${it.block}</h3>${it.html}</li>`
+  :it.html?`<li class="intro">${it.html}</li>`
+  :it.h?`<li class="sec">${it.h}</li>`
+  :it.ph?`<li class="it"><div class="row static">${it.t}<span class="soon">Coming soon</span></div></li>`
+  :it.href?`<li class="it"><a class="row" href="${it.href}" target="_blank" rel="noopener">${it.t}<span class="ch">↗</span></a></li>`
+  :`<li class="it"><button class="row" aria-expanded="false" aria-controls="d${i}">${it.t}<span class="ch">▸</span></button><div class="det" id="d${i}" hidden>${it.d}${it.link?`<p><a href="${it.link[0]}" target="_blank" rel="noopener">${it.link[1]}</a></p>`:""}</div></li>`;
+const tvItem=it=>it.profile?`<p><b>Roberto Rizza</b>, PhD Candidate in Computer Science, University of Catania.</p>${INTERESTS}`
+  :it.game?`<h4>${it.t}</h4>${it.d}<p><a href="${it.game}" target="_blank" rel="noopener">Play ${it.t} ↗</a></p>`
+  :it.tour?`<p><a href="https://my.matterport.com/show/?m=${it.tour}" target="_blank" rel="noopener">${it.t} (Matterport) ↗</a></p>`
+  :it.block?`<h4>${it.block}</h4>${it.html}`
+  :it.html?it.html
+  :it.h?`<h4 class="tvsec">${it.h}</h4>`
+  :it.ph?`<p>${it.t} <span class="soon" style="background:#ffffff22;color:#fff">Coming soon</span></p>`
+  :it.href?`<p><a href="${it.href}" target="_blank" rel="noopener">${it.t} ↗</a></p>`
+  :`<h4>${it.t}</h4>${it.d}${it.link?`<p><a href="${it.link[0]}" target="_blank" rel="noopener">${it.link[1]}</a></p>`:""}`;
+document.getElementById('tvBody').innerHTML=ORDER.map(id=>{const s=C[id];return `<h3>${s.title}</h3>`+s.items.map(tvItem).join("")}).join("");
+
+/* ================= MAPS ================= */
+
+/* ================= MAP (illustrated, image coordinates) ================= */
+const GRIDS={tall:{"C": 16, "rows": ["~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~#~~#####~~~#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~~~~###~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~###################################################~~~~~~~~~##########~~~~~~~~~", "~~~~~~####===========######====#############################=#########==========####~~~~~", "~~~~~==========================#############################========================#~~~~", "~~~~#==========================#############################=========================#~~~", "~~~~===========================#############################==========================~~~", "~~~#===========================#############################,,===============,=========~~", "~~~#====================,,,,===#############################,,,============,,,,,=======~~", "~~~====================,,,,,,==#############################,,,,==========,,,,,,#======~~", "~~#=======,,,,,,,,,,,#,,,,,,,,,#############################,,,,,,,,,,,,,,,,,,,###=====~~", "~~#======,,,,,,,,,,,,,,,,,,,,###############################,,,,,,,,,,,,,,,,,,,,##=====~~", "~~======,,,,,,,,,=,,,,,,,,,,,#,#############################,,,,,,,,,,,,,,,,,,,,###=====~", "~~======,,,,,,,,,===,,,,,,,,##,###############################,,,,,,,,,,,,,,,,,####=====~", "~~======,,,,,,,,===,####,,,###,################################,#,,,,,,,,,,,,#,,###=====~", "~~#=====,,,,,,===,,,,,########,#################################,,,,,,,,,,,,#######=====~", "~~#=====,,,,,======,,,,#######,################################,,,,,,,,,,,,,#######=====~", "~~~#====,,,,,,==,,,,,,,,######,#################################,,,,,,,=,,,#######,=====~", "~###====,,,,#,=,,,,,,,##########################################,,,,,,,,,,,##,###,,=====~", "~~##====,,,,,,,,,,,,,,###,,,,,,#################################,,,,,,,,,,########,,====~", "~~~#====,,,,#,,,,,,,,####,,,#,,###############################,,,,,,,,,,,,,#######,=====~", "~~~#===,,,,,###,,,,######,,,,,,################################,,,,,,,,,,,####,,,#,=====~", "~~##===,,,,#,############,,,,,,################################,,,#,,,,,,#####,,,#,=====~", "~~#====,,,,#############,,,,,==#############################,#,,,,,,##########,,,#,=====~", "~~#===,,################,,,,,#,#############################,#,,,,,,,###########,#,====~~", "~~#====,#####,,,,#######,,,,,,,#############################,##,,,,,,,,#####,#####,,===~~", "~~#=====##,##,,,,,######,,,,,,,#############################,##,,,,,,,,###,#,,####,====~~", "~~#====,,====###,#######,,,,,,,#############################,##,,,,,,,,#######===,,,===~~", "~~#====,,,====####=###,,,,,,,#,#############################,,,#,,,,,,########===,,====~~", "~~~====,,,,===#,,##,##,,,,,,,,,#############################,,,,,,,,,,,#####==#==,#===#~~", "~~~====,,,,====,,##,##,,,##,,,###############==#############,,,,,,,,,#,#==,,,#,,,,,#==#~~", "~~~====,,,,,,,,,,,#,#,=,,###,,###############==##############,,,,,,,,,,,,,,,,,,,,,,===#~~", "~~~=====,,,,,,,,##,,,,#,,,,=,#,##############==#############,#,,,,,,,,#,,,,#,,,##,,,==#~~", "~~~#===,,,,,,,,,#,,,,,,,,,,=,,,##############==#############,,,,,,,,,,,,,,,,,,,,,,,,==#~~", "~~~#===,,,,,,,,,,,,,,,,,,,,,,,######,,,,##=============#,,,,,,,,,,,,,,,,,,,,,,,,,,,,==#~~", "~~~#===,,,,,,,,,,,,,,,,,,,,,,#=####,,,,================,,,,###,,,,,,,,,,,,,,,,,,,,,,==#~~", "~~~#===,,###########################,,==============,,,##########################,,,===~~", "~~~#====,###########################,,==============,,,##########################,,,,=#~~", "~~~#====,###########################,,==============,,,##########################,,,,##~~", "~~~#====,###########################,,,===========,,,,,##########################,,,,##~~", "~~~#====,###########################,,,,,========,,,##,###############################=~~", "~~~====,,###########################,,,,=,,=====,,,,#,,##############################===~", "~~~====,,###########################,,,,=,,=====,,,,,,,##############################==~~", "~~~===,,,############################,,,,,,=====,,,#,,,#############################====~", "~~~==,,,,############################,,,,=,=====,,,,,,,############################,====~", "~~#==,,,,#############################,,,,,=====,,,,,,,#############################====~", "~~#==,,,##############################,,,,,=====,,,,,,,###########################,#====~", "~~~=,,#,##############################,,,,,=====,,,,,,,#############################====~", "~~~=#,##,#############################,,,,,=====,,,#,,,#############################====~", "~~#==###,#############################,,,,,=====,,#,,,,##############################===~", "~~#===###############################,,,,,,=====,,,#,,,#############################,===~", "~~=====#,##############==############,,,,,,=====,,,,,,,##############==############,====~", "~~#====,,##############==###########,,,,,,#=====,,,#,,,##############==###########,#====#", "~~#====,,##############==###########,,,##,#=====,,,,,,,##############==##########,,,====~", "~~~====,,,,,,,,,,,,,,,====,,,,,,,,,,#,,,,#,======,,,,,,,,,,#,,,,,,,=====,,,,,,,,,,,,===#~", "~~#====,,,,#,,,,,,,,,,====,,,,,,,,,,,,,,,,,======,,,,,,,,#,,,,,,,,,=====,,,,,,,,,,,,====~", "~~#=====,,,,,,,,,,,,,,====,,,,,,,,,,,,,,,,==========,,,,,##,,,,,=,,,====,,,,,,,,,,,,===~~", "~~#====,,,,,,,,,,,,,=,====,,#,,,,,,,,,,,==============,,,,,,,,,###,,====,=,,,,,,,,,,===~~", "~~#===,,,,,,,,,,,,,,,,====,,,,,,,,======================,,,,,,,,#,,,====,,,,,,,,,,,,===~~", "~~#===,,,,,,,,,,=,,,,,====,,,,,,,========================,,,,,,,,,=,====,##,,,,,,,,#===~~", "~~#===,,,,,,,,,,,,,,,,====,,#,,,===========================,,,,,,,=,====,#,,,,,,,,##===~~", "~~#===##,,#,#,,,,,,,,,====,,,,,==========#########=========,,,,,,,,,====,,,,,,,,,####==~~", "~##====####,,,=,,,,,,,=====,,,,=========###########==========,,,,,,,====,,,,,#######===~~", "~##====,,,,,,==,,,,,,,======,,=========#############===========,========,,,,,,,,,#,,===~~", "~##====,,,,,,,,,,,,,,,=================##############===================,,,,,,,,,,,,===~~", "~##=====,,,,,,,,,,,,,,=================##############===================,,,,,,=,=,,====~~", "~#======,,,,,,,,,,,,,,=================###############=================,,,,,,,=,,,,,===~~", "~#======,,,,,,,,,,,,,,,================###############================,,,,,,,===,,,#===~~", "~#=====,,==,,,,,,,,,,,,=================#############===========,=,=,,,,,,,,,,,,,,,#,==#~", "~#======,,,,,,,,,,,,,,,,,,,,,,===========############=========,,,,,,,,,,,,,,,,,,,,###==##", "~#====,,,,,,,,#,,,,,,,,,,,,,,,=============#####=#===========,,,,,,,,,,,,,,,,,,,,,###==#~", "~#===,,,,,,,,,#,,,,,,,,,,,#,,,,==============================,,,,,,,,,,,,,,,,,,,,####==#~", "~#===,,,,,,,,##,,,,,,,,,,,,,,,===============================,,,,,,,,,,,,,,,########====~", "~##==,,,,,,,####,,,,,,,,,,,,,##==============================,,,,,,,=#=,,,,,,#####,=====~", "~##=,,,,,,,#####,,,,,,,,,,,,,,#==============================,,,,,,,,,,,,,,###,####=====~", "~##==,,,###########################====================##########################,,=====~", "~~#==,,############################====================#############################====#", "~~#=====###########################====================############################,====#", "~##=====,##########################,,=================,###########################,,====#", "~##=====,##########################,,,,,,,========,,,,,##########################,,,====#", "~##=====,##########################,,,,,,,,,======,,,,,##########################,,,====#", "~###====#############################,,,,,,,=====,,,,,,##########################,,,===##", "~##=====,############################,,,,,,,=====,,,,,,##########################,,,,,,=~", "~~##===,,############################,,,,,,,=====,,,,,,##########################,,,,,,,#", "~~#====,,############################,,,,,,,=====,,,,,,##########################,,,,,,,#", "~~#====,,############################,,,,,,,======#,,,,##########################,,,,,,#~", "~~#===,,,#############################,,,,,,=======,,,##############################,####", "~##==,,,,################################,,,=====,=,##,############################,#####", "~##===,,,###############################,,,,=====,,,,,,#############################,#=##", "~##==,,,,###############################,,,,=====,,,,,,##########################,,#,,=##", "###==,,,,##############==###############,,,,=====,,,,,,##############==############,#,==#", "###===,################==###########,##,,,,,=====,,,,,,##############==###########,,#,==#", "###===,,###############==##########,,,,,,,,,=====,,,,,###############==##############,==#", "###===,=,,,,,,,,#####,#===,,,,,,,,,,,,,,,,,,=====,,,,,,,,,,,,,,,##,,====##,,,,,,####,===#", "~##===,,#,,,########,,====,,,,,,,,,,,,,,,,,,=====,,,,,,,,,,,,,,,#,,=====,#,,,######=,==##", "###====,,,,,,,,###,,,,=====,,,,,,,,,,,,,,,========,,,,,,,,,,,,,,,,=====,,,,,,#####,,===##", "###====,,,,,,,,,,,,,,,============================,,,,,,,,,,,,,,,======,,,,,,,,,,,,,===##", "##=====,,,,,,,,,,,,,,,,================================================,,,,,,,,,,,,,===##", "##=====,,,,,,,,,,,,,,,,===============================================,,,,,,,,,,,,,,===##", "##=====,,,,,,,,,,,,,,,,,==============================================,,,,,,,,,,,,,====##", "###====,,,,,,,,,,,,,,,,,============================================,,,,,,,,,,,,,,,====##", "###=====,,,,,,,,,,,,,,,,============================================,,,,,,,,,,,,,,=====##", "~##==========,====,===,=============================================,,,=,,===,,========##", "~~#====================================================================================##", "~~#====================================================================================##", "~~#=======================================#=======#===================================###", "~~#=======================================#=======#===================================###", "~~~=======================================#=======#===================================##~", "~~~~==============================================#=================#================##~~", "~~~~======================#####==========##=======#=============##~~~#=============##=~~~", "~~~~~~======#####~======#~~~~~~############=======####========~~~##~~~#~=======~~====~~~~", "~~~~~~~~~~~~#~#~~~~~~=~~~~~~~~~##########~#=======##~~~#~===~~~~~~#####~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~#~~~~~~~~~~~~~~~##########~#=======~~~~~~~~~~~~~~~#~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############=======#~~~~~~~~~~~~~~~~~~~~~~~~~~#~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#########~##########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#########~~#~~~~~~~#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#########~~#~~~~~~~#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"]},wide:{"C": 16, "rows": ["~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##~#####~~~~~~~~~~~~~~~~~~~~~~~~~~~##################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~=~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#~##~~~#####~#~#~~~~~~~~~#~~~~~~~~~###################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~#####~~##########~~##~~~~~~~~~~~~~~~##~~~~###################################,,####~~~~~~~~~~~~####~~~~~~~~~~~~~~~~#######~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~########=#################==#####~~######==,,=====##################################,,#=###############################################~~~~~~~~~~", "~~~~~~~~~~~~~~####============#########========#######==,,,,,,,===##################################,,,,====##===================#######=============###~~~~~~~~~", "~~~~~~~~~~~~~##=========================================,,,,,,,,==##################################,,,,,===============================================#~~~~~~~~", "~~~~~~~~~~~~#==========================================,,,,,,,,,#=##################################,,,,,================================================~~~~~~~~", "~~~~~~~~~~~~====================================##=====,,,,,,,,#####################################,,,,,=================================================~~~~~~~", "~~~~~~~~~~~~==========#################################,,,,,,,,#####################################,##,,,#################################===============~~~~~~~", "~~~~~~~~~~~#========,,#################################,,,,,,,,#########################################,,#################################,,,,,,,========~~~~~~~", "~~~~~~~~~~~========,,,##################################,,,,,,#########################################,,,#################################,,,,,,,,=======~~~~~~~", "~~~~~~~~~~~~======,,,,######################################,####,#######################################,#################################,,,,,,,,=======~~~~~~~", "~~~~~~~~~~~~======,,,,#################################,########,,######################################,,#################################,,,,,,,,#======~~~~~~~", "~~~~~~~~~~~~=======,,,#################################,,,######,,#####################################,,,#################################,,,,,,,,#======~~~~~~~", "~~~~~~~~~~~~======,,,,#################################,,,#######,#######################################,#################################,,,,,,,,##=====~~~~~~~", "~~~~~~~~~~~~~=====,,,,#################################,,,,##,,##,#######################################,#################################,,,,,,#,##====~~~~~~~~", "~~~~~~~~~~~~~=====,,,,##################################,#,,,,,#,,####################################,#,,##################################,#,######====~~~~~~~~", "~~~~~~~~~~~~~=====#,,,##################################,,,,,,,#,,#######################################,##################################,#######=====~~~~~~~~", "~~~~~~~~~~~~~====,,,,,##################################,,,,,,,,,,#####################################,,,###################################,,####=====#~#~~~~~~", "~~~~~~~~~~~~=====,,,,,###################################,,,,,,,,,#####################################,,,####################################,,#,,,====#~~~~~~~~", "~~~~~~~~~~~~=====,,,,#####################################,,,,,===#####################################,,,####################################,,,,,====##~~~~~~~~", "~~~~~~~~~~~~=====,,,,#####################################,,,,,,==####################################,,,,##################################,##,,,,=====#~~~~~~~~", "~~~~~~~~~~~~====,,,,,#####################################,,,,,,==##################################,##,,,#####################################,,,,=====#~~~~~~~~", "~~~~~~~~~~~~====,,#,,#####################################,,,,,,,,##################################,##,,,#####################################,,,,=====#~~~~~~~~", "~~~~~~~~~~~~~====,#,,,##################################,#,,,,,,,,#####################################,,,#####################################,,,,=====#~~~~~~~~", "~~~~~~~~~~~~~====,,##=##################################,,,,,,,,,,#################==###############,##,,,######################################,,,======~~~~~~~~", "~~~~~~~~~~~~~=====,#,=##################################,#,,,,,,,,#################==###############,,#,#,######################################,,,======~~~~~~~~", "~~~~~~~~~~~~~=====,,#,##################==##############,,,,,,##,,#################==################,#,,,#################==###############,,,,,#,=======~~~~~~~", "~~~~~~~~~~~~======,,,,##################==#############,,,,#,,,,,,#################==###############,,,,,,#################==###############,,,,,#,=======~~~~~~~", "~~~~~~~~~~~~======,,,,##################==#############,,,,###,,,,#################==################,,,,,#################==##############,,,,,,,,=======~~~~~~~", "~~~~~~~~~~~~======,,,,,,,,,,,,,,=,,,,#=====,#,####,,,,,##,,,,,#,###################==###############,#,,,,,,,,,,###,,,,,,,======,,,,,,,,,,,,,,,,#,,=======~~~~~~~", "~~~~~~~~~~~~======,,,,#,,,##,##,,,,#,,,====,,,,,,,,,,,,,,,,,,##=#,#################==###############,,#,,,,,,,#,,,,,,,,,,,======,,,,,,,,,,,,,,,,,,,,======~~~~~~~", "~~~~~~~~~~~~======,,,#,,,,,,,,,,##,,,,=====,,,,,,,,,,,,#,,,,,,=,,,##,#,,===#===##=============#,,###,,,,,##,,,,,,,,,,,,,,,======,,,,,,,,,,,,,,,,,,,,======~~~~~~~", "~~~~~~~~~~~~======#,,,,,,,,,,,,,,,,,,,=====,,,#,,,,,,,,,,,,,,,,,,,###,,==,,====================#,,,##,,,,##,,,,,,###,,,,,,======,,=,,,,,,,,,,,,,,,,,=====~~~~~~~~", "~~~~~~~~~~~~======,,,,,,,,,,,,,,##,##,=====,,,##,,,,,,,,,,,,,,,,,,,,=============================,,,,,,,,,,,,,,,,###,,,,,,,====,,,,,,,,,,,,,,,#,,,,,====#~~~~~~~~", "~~~~~~~~~~~~=====,,,,,,,,,,,,,=,,,,,,,=====,,,,,,=,,,,,,,,,,,,,=,,,===============#================,,,,,,,,,,,,,,,,,,,,========,,,,,,,,,,,,,,,,#,,,=====#~~~~~~~~", "~~~~~~~~~~~~=====,,,,,,,#,,,,,=,,,==,,=====,,,,,,,,,,,,,,,,,,,,==,,============########=============,,,,,,,,,,,,,,,,,,,,=======,,,##,,,,,,,,,,##,,,======~~~~~~~~", "~~~~~~~~~~~~=====,,,,,##,#,,,,,,,,,,,,=====,,,#,,,,,,,,,,,==,,,=,,============##########============,,,,,,,,,,,,,,,,,,,,,======,,,#,,,,,,,,,,,##,,,=====~~~~~~~~~", "~~~~~~~~~~~~=====#######,,,,,,,,,,,,,,,=====,,,,,,,,,,,,,,,,,,,,,============############============,,,,,,,,,,,,,,,,,,,,,======,,,,,,,,,,,,#####,,=====~~~~~~~~~", "~~~~~~~~~~~~======,####,,,###,,,,,,,,,============,,,,,,,,,,,,==============##############===========,,,,,,,,,,,,,,============,,,,,,,,,,#######,,,=====~~~~~~~~~", "~~~~~~~~~~#~======,,,,,,,,,#,,,,,,,,,,======================================###############=====================================,,,,,,,,,,,,#,,,,,,=====#~~~~~~~~", "~~~~~~~~~~#=======,#,,,,,,,,,,,,,,,,,,=========###==========================################===================================,,,,,,,,,,,,,,,,,,,,======~~~~~~~~", "~~~~~~~~~~~=======,,,,,,=,,,,,=,,,,,,,,=========##==========================################===================================,,,,,,,,,,,,,,,,,,,,=====#~~~~~~~~", "~~~~~~~~~~~=======,,,,,=,,,,,,,,,,,,,,,==========#==========================################==================================,,,,,,,,,,,,,,,,,,,,,======~~~~~~~~", "~~~~~~~~~~#========,,,#################################======================###############===========,,,#################################,,,#,,,,=====#~~~~~~~~", "~~~~~~~~~~#========,,,#################################,,,,,,=,,===============########=#=#==========,,,,,#################################,,,##,,,======~~~~~~~~", "~~~~~~~~~~##=======,,,#################################,,,,,,,,,,=====================##=============,,=,,#################################,,,,,,,,======~~~~~~~~", "~~~~~~~~~~~~=======,,,#################################,,##,,,,,,,,=================================,,,,,,#################################,,,#,,,,======~~~~~~~~", "~~~~~~~~~~~~=======,,,#################################,,,#,,,,,,,,==================================,,,,,#################################,,,,,,,,======~~~~~~~~", "~~~~~~~~~~~~=======,,,#################################,,,,#,,,,,,,=================================,,,,,,#################################,,,,,,,,======~~~~~~~~", "~~~~~~~~~~~~=======,,,#################################,,,,,,,,,,,,=================================,,,,,,#################################,,,,,,,,======~~~~~~~~", "~~~~~~~~~~~~~=====,,,,##################################,,,,,,=,,,,=#===============================,,,,,,#################################,#,,,,,,======~~~~~~~~", "~~~~~~~~~~~~~=====,,,,###################################,,,,,==,,,=================================,,,,,,#################################,#,,,,,,======~~#~~~~~", "~~~~~~~~~~~~~======,,,####################################,,,,,=,,,================================,,,,,,,#################################,,,,,,,,======~~~~~~~~", "~~~~~~~~~~~~~======,,,####################################,,,,,,=,,,=========================,,,,,,,,,,,,,##################################,,,,,,,,====~~=~~~~~~", "~~~~~~~~~~~~~======,,,####################################,,,,,,,,,,,,,,==,,,,=,,========,,,,,,,=,,,,,,,,,#################################,,,,,,,,,====~~=~~~~~~", "~~~~~~~~~~~~~======,,,####################################,,,,,,,,,,,,,,=,,,,,,,,,======,,,,,,,##,,,,,,,,,#################################,,,,,,,,#===#~~#~~~~~~", "~~~~~~~~~~~~~=====,,,,####################################,,,,,,,,,,,,,,,,,#,,,,,,======,,,,,,,,,,,,,,#,,,##################################,,,,,,##====~~#~~~~~~", "~~~~~~~~~~~~~=====,,,,###################################,,,,#,,,,,,,,,,,,,,##,,,,======,,,,,,,,=,#####,,,###################################,,,####=====##~##~~~", "~~~~~~~~~~~~=====,,,,,########################################,,,,,,,,,,,#,,,,,,,,,====,,,,,,,,,#,#####,,,####################################,####,=====~#~##~~~", "~~~~~~~~~~~~======,,,#########################################,,,,,,,,,,,,,=,,,,,,,=====,,,,,,,,,,,,,,,,,,########################################,======~#~~#~~~", "~~~~~~~~~~~~=====,,,,,#######################################,,,,,,,,,,,,,,,,,,,,,,=====,,,,,,,,,,,,,,,,,,#################################,#,#,,,,======~##~~~~~", "~~~~~~~~~~~~=====#,#,,#######################################,,,,,,,,,,,,,,,,,,,,,=====,,,,,,=,,,,,,,,,,,,###################################,#,,,,======###~~~~~", "~~~~~~~~~~~======#,#####################==###################,,,,,,,,,,,,,,,,,,,,,======,,,,,,,,,,,,,,,,,,##################==###############,,,,,,======###~~~~~", "~~~~~~~~~~~========#####################==##############,,###,,,,,,,##,##,,,,,,,,,======,,,=,,,,,,,,,,,#,,##################==##################,,,======###~~~~~", "~~~~~~~~~~~========,####################==#############,,,,,,,,,,,,,,##,,,,,,,,,,,======,,,,,,,,,,,,,,,,,,##################==#############,####,,,=======##~~~~~", "~~~~~~~~~~~~======,,,,,,,#,,,,,,#,###,,===#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,======,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,=====,,#,,,,,,,,#####,,,,=======~~~~~~~", "~~~~~~~~~~~~=======,,#,,,,,,#########,,=====,,,====,,,,,,,,,=================================,,,,=====,===,,,,,,,,,============,##,,,,#,######=,,,,======#~~~~~~~", "~~~~~~~~~~~~======,,,#,,,,,#########,,,========================================================================================,,##############,,,,======#~~~~~~~", "~~~~~~~~~~~~=======,#,,,,,,#,,,,,,,,,,=========================================================================================,,,,,######,#,,,,,,=======~~#~~~~~", "~~~~~~~~~~~~=======,,,,,,,,,,,,,,,,,,,==========================================================================================,,,,,,,,,,,,,,,,=========~~~~~~~~", "~~~~~~~~~~~~=========,===,,========,,==========================================#========#================================================================~~~~~~~~", "~~~~~~~~~~~~#==================================================================##======##================================================================#~~~~~~~", "~~~~~~~~~~~~#===================================================================#======##================================================================~~~~~~~~", "~~~~~~~~~~~~====================================================================#======##===============================================================~~~~~~~~~", "~~~~~~~~~~~~====================================================================#======###=============================#########========================~~~~~~~~~", "~~~~~~~~~~~~~=========================================######===================#=======##~=#############=========~~~~~~~~~~~====###====================~~~~~~~~~~", "~~~~~~~~~~~~~~~=========##~~~~~~~~================~~####~~#~~~~~===========~~###=======#~~##############=====~~~~~~~~~~~~~~~~~~~==#=========~~##=~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~#~~~~##~~~~~~~~~~~~==~~~~~~~~~~~~~~~~##~~~~~~~~~~~~~~~~~#~~#=======##~~#############=~~~~~~~~~~~==#=~~~~~~~~~~~~~~~~#~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~#~~~==#~~~~~~~~~~~~~~~~~~~~~~~~~~~~###~~~~~~~~#~#~######=======#~~#############~~~~~~~~~===~~~~~~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~######~~####~###======##~~#############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#~##~~~~~~~~###~###~##~~#############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#~~~~~~~~#~~#############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#~~~~~~~~~~~~~~~#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"]}};
+const INK='#3b2a20',SEA='rgb(96,154,177)';
+/* two illustrated maps: tall for phones/portrait, wide for desktop/landscape. All coordinates are image pixels. */
+const MAPS={
+  tall:{src:'map.webp',IW:1438,IH:2576,grid:GRIDS.tall,fit:[1250,1950],focus:[722,1165],
+    BLD:{research:{r:[505,265,945,760],door:[735,800],label:[725,232]},
+      home:{r:[155,800,560,1080],door:[384,1100],label:[340,770]},
+      arcade:{r:[885,800,1290,1080],door:[1114,1100],label:[1088,770]},
+      lab:{r:[155,1430,556,1700],door:[384,1720],label:[330,1400]},
+      post:{r:[888,1430,1285,1700],door:[1114,1720],label:[1086,1400]}},
+    START:[728,1395],CHIM:[[492,780],[485,1387]],NOZ:[730,1182],LANDY:1262,RING:[728,1262]},
+  wide:{src:'map-wide.webp',IW:2576,IH:1438,grid:GRIDS.wide,fit:[2450,1420],focus:[1320,715],
+    BLD:{research:{r:[1070,40,1596,590],door:[1336,620],label:[1333,52]},
+      home:{r:[360,216,864,556],door:[652,585],label:[612,178]},
+      arcade:{r:[1710,216,2210,556],door:[1990,585],label:[1960,178]},
+      lab:{r:[364,790,864,1130],door:[650,1150],label:[614,752]},
+      post:{r:[1710,790,2210,1130],door:[1994,1150],label:[1960,752]}},
+    START:[1320,880],CHIM:[[782,191],[782,738]],NOZ:[1327,644],LANDY:722,RING:[1330,722]}
+};
+const ROOMIMG={};for(const id of ["home","research","arcade","lab","post"]){ROOMIMG[id]=new Image();ROOMIMG[id].src=`room-${id}.webp`}
+let MAP,IW,IH,GRID,GC,GW,GH,BLD,START,CHIM,mapImg,mode=null;const imgs={};
+function useMap(m){mode=m;MAP=MAPS[m];({IW,IH,BLD,START,CHIM}=MAP);GRID=MAP.grid;GC=GRID.C;GW=GRID.rows[0].length;GH=GRID.rows.length;
+  if(!imgs[m]){imgs[m]=new Image();imgs[m].src=MAP.src}mapImg=imgs[m]}
+useMap('tall');
+const cell=(i,j)=>(i<0||j<0||i>=GW||j>=GH)?'~':GRID.rows[j][i];
+const pass=(i,j)=>{const c=cell(i,j);return c==='='||c===','};
+const passXY=(x,y)=>pass(x/GC|0,y/GC|0);
+const cost=(i,j)=>cell(i,j)==='='?1:2.2;
+function isSea(x,y){if(x<0||y<0||x>=IW||y>=IH)return true;const i=x/GC|0,j=y/GC|0;
+  return cell(i,j)==='~'&&cell(i-1,j)==='~'&&cell(i+1,j)==='~'&&cell(i,j-1)==='~'&&cell(i,j+1)==='~'}
+// Dijkstra, 8 directions, no corner cutting
+function findPath(sx,sy,tx,ty){
+  const si=sx/GC|0,sj=sy/GC|0,ti=tx/GC|0,tj=ty/GC|0,N=GW*GH;
+  const dist=new Float64Array(N).fill(1e9),prev=new Int32Array(N).fill(-1),heap=[];
+  const push=(d,k)=>{heap.push([d,k]);let n=heap.length-1;while(n){const p=(n-1)>>1;if(heap[p][0]<=heap[n][0])break;[heap[p],heap[n]]=[heap[n],heap[p]];n=p}};
+  const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let n=0;for(;;){let a=2*n+1,b=a+1,m=n;if(a<heap.length&&heap[a][0]<heap[m][0])m=a;if(b<heap.length&&heap[b][0]<heap[m][0])m=b;if(m===n)break;[heap[m],heap[n]]=[heap[n],heap[m]];n=m}}return t};
+  const s=sj*GW+si;dist[s]=0;push(0,s);
+  while(heap.length){const[d,k]=pop();if(d>dist[k])continue;const i=k%GW,j=k/GW|0;if(i===ti&&j===tj)break;
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const a=i+dx,b=j+dy;if(!pass(a,b))continue;
+      if(dx&&dy&&(!pass(i+dx,j)||!pass(i,j+dy)))continue;
+      const nd=d+cost(a,b)*(dx&&dy?1.414:1),nk=b*GW+a;if(nd<dist[nk]){dist[nk]=nd;prev[nk]=k;push(nd,nk)}}}
+  const t=tj*GW+ti;if(prev[t]<0&&t!==s)return null;
+  const pts=[];for(let k=t;k!==s;k=prev[k])pts.push([(k%GW)*GC+GC/2,(k/GW|0)*GC+GC/2]);pts.reverse();
+  // string-pulling: skip waypoints when the straight line stays on cells no more expensive
+  const los=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(GC/3));const ca=Math.max(cost(a[0]/GC|0,a[1]/GC|0),cost(b[0]/GC|0,b[1]/GC|0));
+    for(let q=1;q<n;q++){const x=a[0]+(b[0]-a[0])*q/n,y=a[1]+(b[1]-a[1])*q/n,i=x/GC|0,j=y/GC|0;if(!pass(i,j)||cost(i,j)>ca)return false}return true};
+  const out=[];let cur=[sx,sy];for(let q=0;q<pts.length;){let far=q;for(let r=pts.length-1;r>q;r--)if(los(cur,pts[r])){far=r;break}cur=pts[far];out.push(cur);q=far+1}
+  out.push([tx,ty]);return out}
+
+
+/* ================= PLAYER ================= */
+/* ================= PLAYER ================= */
+const SPR=["...hhhhhh...","..hhhhhhhh..","..hssssssh..","..ssssssss..","..ssssssss..","...ssssss...","..bbbbbbbb..",".sbbbbbbbbs.",".sbbbbbbbbs.",".sbbbbbbbbs.","..pppppppp..","..ppp..ppp..","..ppp..ppp..","..kkk..kkk.."];
+const PAL={h:"#3b2a20",s:"#f1c27d",b:"#e07a5f",p:"#264653",k:"#1d1d1d"};
+const spr=document.createElement('canvas');spr.width=12;spr.height=16;
+function drawSprite(dir,moving,t){
+  const c=spr.getContext('2d');c.clearRect(0,0,12,16);const step=moving?Math.floor(t*10)%2:0,bob=moving&&step?1:0;
+  SPR.forEach((row,ry)=>[...row].forEach((ch,rx)=>{let k=ch;if(k===".")return;
+    if(dir==="up"&&ry>=2&&ry<=4&&k==="s")k="h";
+    if(moving&&ry===13&&(step?rx<6:rx>6))return;
+    c.fillStyle=PAL[k];c.fillRect(rx,ry+1-bob,1,1)}));
+  if(dir!=="up"){c.fillStyle="#1d1d1d";const o=dir==="left"?-1:dir==="right"?1:0;c.fillRect(4+o,4-bob,1,2);c.fillRect(7+o,4-bob,1,2)}
+}
+
+const hero={x:START[0],y:START[1],route:[],goal:null,dir:'down',phase:0,moving:false};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function goTo(x,y,goal){const p=findPath(hero.x,hero.y,x,y);if(!p)return;hero.route=p;hero.goal=goal;
+  let len=0,px=hero.x,py=hero.y;for(const[a,b]of p){len+=Math.hypot(a-px,b-py);px=a;py=b}
+  hero.speed=goal?Math.max(950,len/0.7):Math.max(700,len/0.9);/* buildings: reached in ~0.7 s at most */
+  if(reduce){[hero.x,hero.y]=p[p.length-1];hero.route=[];arrive()}}
+function arrive(){const g=hero.goal;hero.goal=null;if(g)enter(g)}
+
+/* ================= AMBIENT EFFECTS ================= */
+const frand=Math.random;
+const hash=(a,b)=>{let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
+const waves=[],ripples=[],drops=[],rings=[],smoke=[];
+const clouds=[0,1,2].map(k=>({x:frand()*IW,y:400+k*800,s:0.8+frand()*0.6}));
+let tRip=1.5,tDrop=0,tRing=0,tSmoke=[0,0.4];
+
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function shade(h,f=0.8){const n=parseInt(h.slice(1),16);const s=v=>Math.max(0,Math.floor(v*f));return `rgb(${s(n>>16)},${s(n>>8&255)},${s(n&255)})`}
+/* ================= INTERIORS (192x128) ================= */
+const room=document.createElement('canvas');room.width=192;room.height=128;
+function drawRoom(id){
+  const c=room.getContext('2d'),R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};c.clearRect(0,0,192,128);
+  if(id==="home"){
+    R(0,0,192,80,"#e9d8b4");for(let i=0;i<192;i+=12)R(i,0,4,80,"#e3cfa6");R(0,78,192,4,"#8b5a2b");R(0,82,192,46,"#b07440");for(let y=86;y<128;y+=8){R(0,y,192,1,"#94592f");for(let x=(y%16?10:30);x<192;x+=40)R(x,y-7,1,7,"#94592f")}
+    R(16,16,40,32,"#6b4226");R(19,19,34,26,"#8fd3e8");R(21,21,10,4,"#d6f0f8");R(35,19,2,26,"#6b4226");R(19,31,34,2,"#6b4226");
+    R(66,12,24,18,"#fffaf0");R(66,12,24,2,"#b5462d");R(70,18,16,1,"#999");R(70,22,12,1,"#999");R(76,25,4,3,"#f4d35e");
+    R(146,16,34,64,"#6b4226");const bc=["#e07a5f","#2a9d8f","#f4d35e","#264653","#b5462d"];[30,46,62,78].forEach((sy,j)=>{R(148,sy,30,2,"#4a2e1a");if(sy<78)for(let i=0;i<7;i++)R(149+i*4,sy-12+(i+j)%3,3,12-(i+j)%3,bc[(i+j)%5])});
+    R(62,60,64,6,"#8b5a2b");R(64,66,4,24,"#6b4226");R(120,66,4,24,"#6b4226");
+    R(80,36,30,22,"#1d1d1d");R(82,38,26,17,"#2e86ab");R(84,41,12,2,"#f4d35e");R(84,45,18,2,"#bfe4ef");R(84,49,9,2,"#e07a5f");R(93,58,4,2,"#1d1d1d");R(84,58,0,0,"#000");
+    R(86,70,16,4,"#264653");R(92,74,4,12,"#264653");
+    R(128,66,10,14,"#c8553d");R(124,54,18,13,"#3f8a4a");R(128,50,10,6,"#5fa04e");
+    R(46,100,100,22,"#e07a5f");R(50,104,92,14,"#f4d35e");R(54,108,84,6,"#e07a5f");
+  }else if(id==="research"){
+    R(0,0,192,80,"#ddd3bd");for(let i=0;i<192;i+=24)R(i,0,2,80,"#cfc4aa");R(0,78,192,4,"#6b4226");R(0,82,192,46,"#8a6a4a");for(let y=86;y<128;y+=8)R(0,y,192,1,"#765838");
+    R(50,10,92,46,"#6b4226");R(53,13,86,40,"#2f4f3f");
+    R(58,18,22,2,"#fffaf0");R(58,24,14,2,"#fffaf0");R(84,18,6,2,"#f4d35e");R(94,16,30,1,"#fffaf0");R(100,22,2,14,"#fffaf0");R(100,36,26,1,"#fffaf0");for(let i=0;i<6;i++)R(103+i*4,33-i*3,2,2,"#e07a5f");R(58,32,30,2,"#fffaf0");R(58,40,20,2,"#fffaf0");R(58,46,26,2,"#bfe4ef");
+    R(53,54,86,3,"#8b5a2b");R(60,53,6,2,"#fff");
+    const bc=["#e07a5f","#2a9d8f","#f4d35e","#264653","#b5462d","#5b6f8f"];[[6,16],[152,16]].forEach(([bx,by])=>{R(bx,by,34,64,"#6b4226");[30,46,62,78].forEach((sy,j)=>{R(bx+2,by+sy-16+14,30,2,"#4a2e1a");if(sy<78)for(let i=0;i<7;i++)R(bx+3+i*4,by+sy-14+(i+j)%3,3,12-(i+j)%3,bc[(i+j)%6])})});
+    R(70,66,52,8,"#8b5a2b");R(72,74,48,22,"#7a4a2a");R(78,62,14,4,"#fffaf0");R(80,63,10,1,"#999");R(96,61,12,5,"#fffaf0");R(98,62,8,1,"#999");
+    R(132,92,22,16,"#fffaf0");R(134,95,18,1,"#999");R(134,98,14,1,"#999");R(134,101,16,1,"#999");R(24,100,18,12,"#fffaf0");R(26,103,14,1,"#999");R(26,106,10,1,"#999");
+  }else if(id==="arcade"){
+    R(0,0,192,82,"#2a1f3d");for(let i=0;i<30;i++)R(Math.floor(rnd()*192),Math.floor(rnd()*20)+20,1,1,"#ffffff55");R(0,8,192,2,"#ff5fa2");R(0,12,192,1,"#4fc1e8");
+    for(let y=82;y<128;y+=8)for(let x=0;x<192;x+=8)R(x,y,8,8,((x+y)/8)%2?"#1d1b2b":"#302a45");
+    const body=["#e07a5f","#2a9d8f","#f4d35e","#4fc1e8"],scr=["#264653","#3b1f4d","#1f3d2b","#3d1f1f"];
+    for(let i=0;i<4;i++){const x=14+i*44;R(x-2,94,36,4,"#0007");R(x,30,32,64,body[i]);R(x,30,4,64,shade(body[i]));R(x,24,32,8,shade(body[i],0.6));R(x+3,26,26,4,"#fffaf0");
+      R(x+3,38,26,22,"#111");R(x+5,40,22,18,scr[i]);R(x+9,46,4,4,"#fff");R(x+17,50,3,3,"#f4d35e");R(x+7,54,14,1,"#4fc1e8");
+      R(x-2,62,36,8,shade(body[i],0.7));R(x+7,57,2,6,"#111");R(x+6,55,4,3,"#e07a5f");R(x+18,64,3,3,"#4fc1e8");R(x+24,64,3,3,"#ff5fa2")}
+  }else if(id==="lab"){
+    R(0,0,192,80,"#dfe7ea");R(0,78,192,4,"#7b8a91");R(0,82,192,46,"#aab4b9");for(let y=82;y<128;y+=12)R(0,y,192,1,"#97a2a8");for(let x=0;x<192;x+=24)R(x,82,1,46,"#97a2a8");
+    R(10,12,64,38,"#7b8a91");R(12,14,60,34,"#fff");R(18,20,14,8,"#2a9d8f");R(32,23,10,2,"#333");R(42,20,14,8,"#e07a5f");R(18,34,4,8,"#333");R(24,36,30,1,"#333");R(26,30,2,6,"#e07a5f");R(34,32,2,4,"#2a9d8f");R(42,28,2,8,"#e07a5f");R(50,31,2,5,"#2a9d8f");
+    R(156,18,28,64,"#2b3138");for(let y=22;y<78;y+=8){R(159,y,22,5,"#3b434c");R(177,y+2,2,2,(y/8)%2?"#7CFC00":"#f4d35e")}
+    [18,90].forEach(x=>{R(x,70,58,5,"#8b5a2b");R(x+2,75,3,20,"#6b4226");R(x+53,75,3,20,"#6b4226");
+      R(x+6,48,24,20,"#1d1d1d");R(x+8,50,20,14,"#14343c");R(x+10,52,8,1,"#f4d35e");R(x+12,55,12,1,"#4fc1e8");R(x+12,58,9,1,"#e07a5f");R(x+10,61,6,1,"#bfe4ef");R(x+16,68,4,2,"#1d1d1d");
+      R(x+34,50,20,18,"#1d1d1d");R(x+36,52,16,12,"#14343c");R(x+38,55,10,1,"#7CFC00");R(x+38,58,7,1,"#7CFC00");R(x+42,68,4,2,"#1d1d1d")});
+  }else{
+    R(0,0,192,80,"#f1dfb2");for(let i=0;i<192;i+=16)R(i,0,2,80,"#e8d29e");R(0,82,192,46,"#c9a576");for(let y=82;y<128;y+=10)R(0,y,192,1,"#b8925f");
+    R(10,10,72,56,"#8b5a2b");for(let r=0;r<4;r++)for(let k=0;k<5;k++){R(13+k*13,13+r*13,11,11,"#d4a84b");R(15+k*13,18+r*13,7,1,"#6b4226")}
+    R(98,12,62,16,"#b5462d");R(102,16,54,8,"#f4d35e");R(106,19,46,2,"#b5462d");
+    R(160,30,20,40,"#c0392b");R(158,28,24,4,"#a93226");R(163,38,14,3,"#1d1d1d");R(166,48,8,8,"#f4d35e");
+    R(120,58,18,14,"#c8a06a");R(128,58,2,14,"#8b5a2b");R(140,62,14,10,"#d9b98a");R(96,64,16,8,"#fffaf0");R(96,64,16,1,"#b5462d");
+    R(6,72,180,6,"#a0643a");R(6,78,180,26,"#8b5a2b");for(let i=0;i<4;i++)R(14+i*44,82,36,18,"#7a4a2a");
+  }
+}
+
+/* ================= STATE / UI ================= */
+const stage=document.getElementById('stage'),cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const panel=document.getElementById('panel'),fade=document.getElementById('fade'),welcome=document.getElementById('welcome');
+const promptEl=document.getElementById('prompt'),textview=document.getElementById('textview');
+let scene="map",cur=null,busy=false,dpr=1,SW=0,SH=0,S=1,OX=0,OY=0,usedKeys=false,hoverId=null;
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);SW=stage.clientWidth;SH=stage.clientHeight;
+  cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);
+  const m=SW/SH<0.9?"tall":"wide";
+  if(m!==mode){useMap(m);waves.length=ripples.length=drops.length=rings.length=smoke.length=0;
+    if(scene==="map"){[hero.x,hero.y]=START;hero.route=[];hero.goal=null}
+    clouds.forEach((c,k)=>{c.x=frand()*IW;c.y=frand()*IH});
+    for(let n=0;n<22;n++){spawnWave();if(waves.length)waves[waves.length-1].age=frand()*waves[waves.length-1].life}}
+  const contain=Math.min(SW/IW,SH/IH),cover=Math.max(SW/IW,SH/IH),[fw,fh]=MAP.fit,[fx,fy]=MAP.focus;
+  S=Math.max(contain,Math.min(cover,SW/fw,SH/fh));
+  OX=SW/2-fx*S;OY=SH/2-fy*S;/* centre the island; the sea fill covers any gap */
+}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+document.getElementById('goTxt').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?"Click anywhere to start.":"Tap anywhere to start.";
+let welcomeOn=true;
+function hideWelcome(){if(welcomeOn){welcomeOn=false;welcome.classList.add('hide');setTimeout(()=>welcome.style.display="none",260)}}
+
+function fadeTo(cb){if(reduce){cb();return}busy=true;fade.classList.add('on');setTimeout(()=>{cb();fade.classList.remove('on');setTimeout(()=>busy=false,180)},190)}
+function enter(id){
+  const s=C[id];cur=id;
+  fadeTo(()=>{scene="inside";document.body.classList.add("inside");drawRoom(id);
+    document.getElementById('pTag').textContent=s.tag;document.getElementById('pTitle').textContent=s.title;
+    document.getElementById('pList').innerHTML=s.items.map((it,i)=>itemHTML(it,id+i)).join("");
+    panel.classList.add('open');setTimeout(()=>document.getElementById('x').focus({preventScroll:true}),260)});
+}
+function exit(){
+  if(scene!=="inside"||busy)return;const b=BLD[cur];
+  panel.classList.remove('open');
+  fadeTo(()=>{scene="map";document.body.classList.remove("inside");[hero.x,hero.y]=b.door;hero.dir="down";goTo(...START,null);cur=null;cv.focus({preventScroll:true})});
+}
+document.getElementById('x').addEventListener('click',exit);
+document.getElementById('pList').addEventListener('click',e=>{
+  const cp=e.target.closest('.copy');if(cp){navigator.clipboard?.writeText(cp.dataset.copy).then(()=>cp.textContent="Copied!",()=>cp.textContent="Select & copy");return}
+  const btn=e.target.closest('button.row');if(!btn)return;const open=btn.getAttribute('aria-expanded')==="true";
+  btn.setAttribute('aria-expanded',!open);const det=document.getElementById(btn.getAttribute('aria-controls'));det.hidden=open;
+  const em=det.querySelector('.embed:not(.ready)');if(!open&&em){em.classList.add('ready');const id=em.dataset.tour;const gm=em.dataset.game;
+    if(gm){em.innerHTML=CAN_EMBED?`<iframe src="${gm}?embed=1" allow="fullscreen; xr-spatial-tracking; camera; gyroscope; accelerometer" allowfullscreen title="Game"></iframe>`:`<div class="nofr"><span>Playable game</span><small>It opens inside this panel on the published site.</small><a class="btn" href="${gm}" target="_blank" rel="noopener">Play the game ↗</a></div>`}else 
+    em.innerHTML=CAN_EMBED?`<iframe src="https://my.matterport.com/show/?m=${id}&play=1&qs=1" allow="xr-spatial-tracking; fullscreen" allowfullscreen title="Virtual tour"></iframe>`
+      :`<div class="nofr"><span>Interactive 3D tour</span><small>It opens inside this panel on the published site.</small><a class="btn" href="https://my.matterport.com/show/?m=${id}" target="_blank" rel="noopener">Explore the tour ↗</a></div>`}
+});
+function showText(on){
+  if(on){hideWelcome();textview.classList.add('on');document.body.classList.add('textmode');textview.setAttribute('aria-hidden','false');textview.scrollTop=0;document.getElementById('backBtn').focus({preventScroll:true})}
+  else{textview.classList.remove('on');document.body.classList.remove('textmode');textview.setAttribute('aria-hidden','true');cv.focus({preventScroll:true})}
+}
+document.getElementById('textBtn').addEventListener('click',()=>showText(!textview.classList.contains('on')));
+document.getElementById('backBtn').addEventListener('click',()=>showText(false));
+
+function toImg(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left-OX)/S,(e.clientY-r.top-OY)/S]}
+function hitBuilding(x,y){for(const id in BLD){const b=BLD[id],[x0,y0,x1,y1]=b.r,[lx,ly]=b.label;if((x>=x0&&x<=x1&&y>=y0&&y<=y1)||(Math.abs(x-lx)<130&&Math.abs(y-ly)<40))return id}return null}
+cv.addEventListener('pointerdown',e=>{
+  if(welcomeOn){hideWelcome();return}/* first tap only closes the welcome card */
+  if(scene!=="map"||busy)return;
+  const [x,y]=toImg(e),id=hitBuilding(x,y);
+  if(id){if(hero.goal===id){[hero.x,hero.y]=BLD[id].door;hero.route=[];arrive()}else goTo(...BLD[id].door,id);return}
+  if(passXY(x,y))goTo(x,y,null);
+});
+cv.addEventListener('pointermove',e=>{if(scene!=="map")return cv.style.cursor="default";const [x,y]=toImg(e);hoverId=hitBuilding(x,y);cv.style.cursor=hoverId?"pointer":"default"});
+
+const keys={up:0,down:0,left:0,right:0};
+const KM={KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right",ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"};
+function nearDoor(){for(const id in BLD){const[dx,dy]=BLD[id].door;if(Math.hypot(hero.x-dx,hero.y-dy)<48)return id}return null}
+addEventListener('keydown',e=>{
+  if(textview.classList.contains('on')){if(e.code==="Escape")showText(false);return}
+  if(e.code==="Escape"){exit();return}
+  if(scene!=="map")return;
+  if(KM[e.code]){keys[KM[e.code]]=1;usedKeys=true;hideWelcome();hero.route=[];hero.goal=null;e.preventDefault()}
+  if(e.code==="KeyE"||(e.code==="Enter"&&e.target===cv)){const id=nearDoor();if(id&&!busy){hideWelcome();enter(id)}}
+});
+addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
+addEventListener('blur',()=>{for(const d in keys)keys[d]=0});
+
+/* ================= LOOP ================= */
+function seaClear(x0,x1,y,pad){for(let x=x0-pad;x<=x1+pad;x+=12)for(const dy of[-pad,0,pad])if(!isSea(x,y+dy))return false;return true}
+function seaPoint(){for(let n=0;n<40;n++){const x0=-OX/S,y0=-OY/S,x1=(SW-OX)/S,y1=(SH-OY)/S;const x=x0+frand()*(x1-x0),y=y0+frand()*(y1-y0);if(isSea(x,y))return[x,y]}return null}
+function spawnWave(){const r=frand(),L=r<0.25?18+frand()*20:r<0.75?50+frand()*50:100+frand()*60,life=4+frand()*4;let p=null;
+  for(let n=0;n<25&&!p;n++){const q=seaPoint();if(q&&seaClear(q[0]-L/2,q[0]+L/2+7*life,q[1],24))p=q}if(!p)return;
+  const nc=L>90&&frand()<0.6?2:1,crests=[];for(let c=0;c<nc;c++)crests.push({p:nc===1?0.35+frand()*0.3:(c?0.62:0.38)+(frand()-.5)*0.08,h:(L<40?3:6)+frand()*(L<40?3:7)*(c?0.6:1),w:0.07+frand()*0.05,ph:frand()*6.28});
+  waves.push({x:p[0],y:p[1],L,T:2.6+frand()*2.4,sag:frand()<0.5?1:-0.5,crests,age:0,life})}
+function update(dt){
+  // ambient life runs on the map only
+  for(const w of waves){w.age+=dt;w.x+=7*dt}
+  for(let i=waves.length-1;i>=0;i--)if(waves[i].age>waves[i].life)waves.splice(i,1);
+  for(let n=0;n<4&&waves.length<22;n++)spawnWave();
+  if(!reduce&&(tRip-=dt)<0){tRip=2+frand()*3;const p=seaPoint();if(p&&seaClear(p[0]-60,p[0]+60,p[1],40))ripples.push({x:p[0],y:p[1],age:0})}
+  for(let i=ripples.length-1;i>=0;i--)if((ripples[i].age+=dt)>2.2)ripples.splice(i,1);
+  if((tDrop-=dt)<0){tDrop=reduce?0.08:0.022;const side=frand()<0.5?-1:1;drops.push({x:MAP.NOZ[0],y:MAP.NOZ[1],vx:side*(35+frand()*70),vy:-(150+frand()*60)})}
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.vy+=430*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.vy>0&&d.y>MAP.LANDY)drops.splice(i,1)}
+  if((tRing-=dt)<0){tRing=1.1;rings.push({age:0})}
+  for(let i=rings.length-1;i>=0;i--)if((rings[i].age+=dt)>2.4)rings.splice(i,1);
+  CHIM.forEach((c,k)=>{if((tSmoke[k]-=dt)<0){tSmoke[k]=reduce?1.6:0.75;smoke.push({x:c[0],y:c[1]-6,age:0,life:3.6,k:frand()})}});
+  for(let i=smoke.length-1;i>=0;i--)if((smoke[i].age+=dt)>smoke[i].life)smoke.splice(i,1);
+  for(const c of clouds){c.x+=16*dt;c.y+=5*dt;if(c.x>IW+500){c.x=-500;c.y=200+frand()*(IH-400)}}
+
+  hero.moving=false;
+  if(scene!=="map"||busy)return;
+  if(hero.route.length){let step=(hero.speed||700)*dt;
+    while(step>0&&hero.route.length){const[tx,ty]=hero.route[0],dx=tx-hero.x,dy=ty-hero.y,d=Math.hypot(dx,dy);
+      if(Math.abs(dx)>Math.abs(dy))hero.dir=dx>0?'right':'left';else if(d>0.5)hero.dir=dy>0?'down':'up';
+      if(d<=step){hero.x=tx;hero.y=ty;hero.route.shift();step-=d}else{hero.x+=dx/d*step;hero.y+=dy/d*step;step=0}}
+    hero.moving=true;hero.phase+=dt*14;if(!hero.route.length)arrive();return}
+  let vx=keys.right-keys.left,vy=keys.down-keys.up;if(!vx&&!vy)return;
+  if(vx&&vy){vx*=0.707;vy*=0.707}hero.dir=Math.abs(vx)>=Math.abs(vy)?(vx>0?"right":"left"):(vy>0?"down":"up");
+  const sp=300*dt,ok=(x,y)=>passXY(x-10,y)&&passXY(x+10,y)&&passXY(x,y-6);
+  if(ok(hero.x+vx*sp,hero.y))hero.x+=vx*sp;if(ok(hero.x,hero.y+vy*sp))hero.y+=vy*sp;
+  hero.moving=true;hero.phase+=dt*14;
+}
+function wobble(x,y,seed,amp){return[x+(hash(seed,1)-.5)*amp,y+(hash(seed,2)-.5)*amp]}
+function renderMap(t){
+  const boil=reduce?0:Math.floor(t*8);
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;
+  ctx.fillStyle=SEA;ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
+  if(mapImg.complete&&mapImg.naturalWidth){ctx.drawImage(mapImg,0,0);
+    const f=60;[[0,0,IW,f,0,0,0,f],[0,IH-f,IW,f,0,IH,0,IH-f],[0,0,f,IH,0,0,f,0],[IW-f,0,f,IH,IW,0,IW-f,0]].forEach(([x,y,w,h,a,b,c,d])=>{
+      const g=ctx.createLinearGradient(a,b,c,d);g.addColorStop(0,'rgba(96,154,177,1)');g.addColorStop(1,'rgba(96,154,177,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h)})}
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // painted-style wave marks: thin tapered strokes with one or two little crests, like the illustration
+  ctx.fillStyle='rgb(214,238,243)';
+  for(const w of waves){const e=Math.sin(Math.PI*Math.min(1,w.age/w.life));if(e<=0)continue;ctx.globalAlpha=0.9*e;
+    const N=28,top=[],bot=[];
+    for(let n=0;n<=N;n++){const u=n/N;let y=1.5*Math.sin(Math.PI*u)*w.sag;
+      for(const c of w.crests){const p=c.p+0.04*Math.sin(t*0.7+c.ph),h=c.h*(0.85+0.15*Math.sin(t*0.9+c.ph));y-=h*Math.exp(-(((u-p)/c.w)**2))}
+      const x=w.x+(u-0.5)*w.L,th=w.T*Math.pow(Math.sin(Math.PI*u),0.7)+0.4;top.push([x,w.y+y-th/2]);bot.push([x,w.y+y+th/2])}
+    ctx.beginPath();ctx.moveTo(top[0][0],top[0][1]);for(const[x,y]of top)ctx.lineTo(x,y);for(let n=bot.length-1;n>=0;n--)ctx.lineTo(bot[n][0],bot[n][1]);ctx.closePath();ctx.fill()}
+  ctx.lineWidth=3.5;
+  for(const r of ripples){const k=r.age/2.2;ctx.globalAlpha=0.8*(1-k);
+    for(const q of[0,0.35]){const kk=Math.max(0,k-q);if(!kk)continue;ctx.beginPath();ctx.ellipse(r.x,r.y,8+kk*48,(8+kk*48)*0.42,0,0,6.283);ctx.stroke()}
+    if(r.age<0.45){ctx.fillStyle='#fff';for(let n=0;n<5;n++){const a=n/5*6.283,h=Math.sin(r.age/0.45*Math.PI)*22;ctx.beginPath();ctx.arc(r.x+Math.cos(a)*10,r.y-h+Math.sin(a)*4,3,0,6.283);ctx.fill()}}}
+  ctx.globalAlpha=1;ctx.strokeStyle='#e9f6fb';ctx.lineWidth=2.5;
+  for(const r of rings){const k=r.age/2.4;ctx.globalAlpha=0.7*(1-k);ctx.beginPath();ctx.ellipse(MAP.RING[0],MAP.RING[1],22+k*62,(22+k*62)*0.45,0,0,6.283);ctx.stroke()}
+  ctx.fillStyle='#eaf8ff';ctx.globalAlpha=0.85;
+  for(const d of drops){ctx.beginPath();ctx.arc(d.x,d.y,3.2,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;drawHero(t);
+  for(const p of smoke){const k=p.age/p.life,r=7+k*20,x=p.x+Math.sin(p.age*1.6+p.k*6)*5+k*26,y=p.y-p.age*30;
+    ctx.globalAlpha=0.55*(1-k)*Math.min(1,p.age*3);ctx.fillStyle='#f3efe8';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.strokeStyle='rgba(59,42,32,.25)';ctx.lineWidth=2;ctx.stroke()}
+  ctx.globalAlpha=1;ctx.fillStyle='rgba(25,45,70,.10)';ctx.beginPath();
+  for(const c of clouds){const s=c.s*140;for(const[dx,dy,r]of[[0,0,1],[0.9,0.15,0.8],[-0.85,0.2,0.75],[0.3,-0.45,0.7],[-0.35,0.45,0.7]]){ctx.moveTo(c.x+dx*s+r*s,c.y+dy*s);ctx.arc(c.x+dx*s,c.y+dy*s,r*s,0,6.283)}}
+  ctx.fill();
+  ctx.font='400 40px "Patrick Hand","Comic Sans MS",cursive';ctx.textAlign='center';ctx.textBaseline='middle';
+  const k=Math.min(1.4,Math.max(0.9,0.42/S));
+  for(const id in BLD){const b=BLD[id],name=C[id].name,[lx,ly]=b.label,w=ctx.measureText(name).width+34,h=54;
+    ctx.save();ctx.translate(lx,ly);const sc=k*(hoverId===id||hero.goal===id?1.08:1);ctx.scale(sc,sc);ctx.rotate(((id.length%3)-1)*0.025);
+    ctx.fillStyle='rgba(59,42,32,.28)';ctx.beginPath();ctx.roundRect(-w/2+4,-h/2+6,w,h,10);ctx.fill();
+    ctx.fillStyle=hero.goal===id?'#f4d35e':'#f8ecd2';ctx.strokeStyle=INK;ctx.lineWidth=3.5;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,10);ctx.fill();ctx.stroke();
+    ctx.fillStyle=INK;ctx.fillText(name,0,2);ctx.restore()}
+  ctx.setTransform(1,0,0,1,0,0);
+}
+function drawHero(t){
+  const{x,y,dir}=hero,m=hero.moving,ph=hero.phase,bob=m?-Math.abs(Math.sin(ph))*4:(hero.still?0:Math.sin(t*2.2)*1);
+  ctx.save();ctx.translate(x,y);ctx.scale(1.5,1.5);
+  ctx.fillStyle='rgba(40,30,20,.25)';ctx.beginPath();ctx.ellipse(0,2,16,6,0,0,6.283);ctx.fill();
+  ctx.translate(0,bob);ctx.lineWidth=2.6;ctx.strokeStyle=INK;
+  const sw=m?Math.sin(ph)*6:0;
+  const rr=(x,y,w,h,r,f)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=f;ctx.fill();ctx.stroke()};
+  // legs
+  if(dir==='left'||dir==='right'){rr(-6+sw*0.6,-16,8,16,3,'#34497a');rr(-3-sw*0.6,-16,8,16,3,'#2c3f6b')}
+  else{rr(-10,-16-(m?Math.max(0,sw):0)*0.4,8,16+(m?Math.max(0,sw)*0.4:0),3,'#34497a');rr(2,-16-(m?Math.max(0,-sw):0)*0.4,8,16+(m?Math.max(0,-sw)*0.4:0),3,'#34497a')}
+  // arms
+  const ar=m?Math.sin(ph)*5:0;
+  if(dir==='left'||dir==='right'){rr(-3-ar*0.5,-34,7,16,3,'#f3c9a0')}
+  else{rr(-18,-34+ar*0.4,7,15,3,'#f3c9a0');rr(11,-34-ar*0.4,7,15,3,'#f3c9a0')}
+  // body
+  rr(-13,-38,26,24,7,'#e9a23b');
+  ctx.beginPath();ctx.moveTo(-6,-38);ctx.lineTo(0,-32);ctx.lineTo(6,-38);ctx.stroke();
+  // head
+  ctx.beginPath();ctx.arc(0,-50,14,0,6.283);ctx.fillStyle='#f3c9a0';ctx.fill();ctx.stroke();
+  ctx.fillStyle='#6b3f22';ctx.beginPath();
+  if(dir==='up'){ctx.arc(0,-50,14,0,6.283)}
+  else if(dir==='left'){ctx.arc(0,-52,14,Math.PI*0.95,Math.PI*2.1);ctx.lineTo(8,-46);ctx.lineTo(6,-56)}
+  else if(dir==='right'){ctx.arc(0,-52,14,Math.PI*0.9,Math.PI*2.05);ctx.lineTo(-6,-56);ctx.lineTo(-8,-46)}
+  else{ctx.arc(0,-52,14,Math.PI,Math.PI*2);ctx.quadraticCurveTo(6,-56,-2,-55);ctx.quadraticCurveTo(-8,-54,-14,-52)}
+  ctx.closePath();ctx.fill();ctx.stroke();
+  if(dir!=='up'){ctx.fillStyle=INK;const ex=dir==='left'?-5:dir==='right'?5:0,blink=(t%3.6)<0.12;
+    if(dir==='down'){ctx.fillRect(-6+ex,-48,3,blink?1:4);ctx.fillRect(3+ex,-48,3,blink?1:4)}
+    else{ctx.fillRect(ex*1.4-1.5,-48,3,blink?1:4)}}
+  ctx.restore()}
+
+
+function render(time){
+  const t=time/1000;
+  if(scene==="inside"){ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle="#0b1e24";ctx.fillRect(0,0,cv.width,cv.height);
+    const pr=panel.getBoundingClientRect(),sr=stage.getBoundingClientRect(),side=matchMedia('(min-width:760px) and (orientation:landscape)').matches;
+    const rx=side?Math.min(cv.width-80*dpr,(pr.right-sr.left)*dpr):0,rw=cv.width-rx,rh=side?cv.height:Math.max(120*dpr,(pr.top-sr.top-8)*dpr);
+    const im=ROOMIMG[cur],ok=im&&im.complete&&im.naturalWidth,src=ok?im:room,iw=ok?im.naturalWidth:192,ih=ok?im.naturalHeight:128;
+    const s=Math.max(rw/iw,rh/ih),dw=iw*s,dh=ih*s,dx=rx+(rw-dw)/2,dy=side?(rh-dh)/2:rh-dh;
+    ctx.save();ctx.beginPath();ctx.rect(rx,0,rw,rh);ctx.clip();ctx.imageSmoothingEnabled=!!ok;ctx.drawImage(src,dx,dy,dw,dh);
+    if(ok){/* hand-drawn hero standing in the room, bottom centre */
+      const k=Math.min(dh,rh,rw*1.1)*(side?0.3:0.42)/96,/* capped so a tall room area (short panel) doesn't make him huge */save=[hero.x,hero.y,hero.dir,hero.moving];
+      hero.x=0;hero.y=0;hero.dir="down";hero.moving=false;hero.still=true;
+      ctx.setTransform(k,0,0,k,rx+rw/2,Math.min(dy+dh,rh)-Math.min(dh,rh)*0.04);drawHero(t);hero.still=false;
+      [hero.x,hero.y,hero.dir,hero.moving]=save;
+    }else{drawSprite("down",false,0);ctx.drawImage(spr,dx+84*s,dy+92*s,24*s,32*s)}
+    ctx.restore();return;
+  }
+  renderMap(t);
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render(now);
+  const nd=scene==="map"&&usedKeys&&!hero.route.length?nearDoor():null;promptEl.style.display=nd?"block":"none";if(nd)promptEl.textContent=`Press E to enter ${C[nd].name}`;
+  requestAnimationFrame(loop);
+}
+resize();
+if(!waves.length)for(let n=0;n<22;n++){spawnWave();if(waves.length)waves[waves.length-1].age=frand()*waves[waves.length-1].life}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
