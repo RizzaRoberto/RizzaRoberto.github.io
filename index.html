@@ -89,6 +89,8 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(
 }
 @media(prefers-reduced-motion:reduce){.panel,.fade,.welcome,.textview,.row .ch{transition:none}}
 </style>
+<!-- Anonymous, cookie-free visit stats (GoatCounter) -->
+<script data-goatcounter="https://rizzaroberto.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="bar">
@@ -350,8 +352,9 @@ let welcomeOn=true;
 function hideWelcome(){if(welcomeOn){welcomeOn=false;welcome.classList.add('hide');setTimeout(()=>welcome.style.display="none",260)}}
 
 function fadeTo(cb){if(reduce){cb();return}busy=true;fade.classList.add('on');setTimeout(()=>{cb();fade.classList.remove('on');setTimeout(()=>busy=false,180)},190)}
+function track(path,title){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path,title,event:true})}catch(e){}}
 function enter(id){
-  const s=C[id];cur=id;
+  const s=C[id];cur=id;track('house/'+id,'House: '+s.name);
   fadeTo(()=>{scene="inside";document.body.classList.add("inside");drawRoom(id);
     document.getElementById('pTag').textContent=s.tag;document.getElementById('pTitle').textContent=s.title;
     document.getElementById('pList').innerHTML=s.items.map((it,i)=>itemHTML(it,id+i)).join("");
@@ -367,12 +370,14 @@ document.getElementById('pList').addEventListener('click',e=>{
   const cp=e.target.closest('.copy');if(cp){navigator.clipboard?.writeText(cp.dataset.copy).then(()=>cp.textContent="Copied!",()=>cp.textContent="Select & copy");return}
   const btn=e.target.closest('button.row');if(!btn)return;const open=btn.getAttribute('aria-expanded')==="true";
   btn.setAttribute('aria-expanded',!open);const det=document.getElementById(btn.getAttribute('aria-controls'));det.hidden=open;
-  const em=det.querySelector('.embed:not(.ready)');if(!open&&em){em.classList.add('ready');const id=em.dataset.tour;const gm=em.dataset.game;
+  const em=det.querySelector('.embed:not(.ready)');if(!open&&em){em.classList.add('ready');const id=em.dataset.tour;const gm=em.dataset.game;track(gm?'play/scavo-in-3d':'tour/'+id,gm?'Play: Scavo in 3D':'Virtual tour: '+id);
     if(gm){em.innerHTML=CAN_EMBED?`<iframe src="${gm}?embed=1" allow="fullscreen; xr-spatial-tracking; camera; gyroscope; accelerometer" allowfullscreen title="Game"></iframe>`:`<div class="nofr"><span>Playable game</span><small>It opens inside this panel on the published site.</small><a class="btn" href="${gm}" target="_blank" rel="noopener">Play the game ↗</a></div>`}else 
     em.innerHTML=CAN_EMBED?`<iframe src="https://my.matterport.com/show/?m=${id}&play=1&qs=1" allow="xr-spatial-tracking; fullscreen" allowfullscreen title="Virtual tour"></iframe>`
       :`<div class="nofr"><span>Interactive 3D tour</span><small>It opens inside this panel on the published site.</small><a class="btn" href="https://my.matterport.com/show/?m=${id}" target="_blank" rel="noopener">Explore the tour ↗</a></div>`}
 });
-function showText(on){
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');
+  if(/^(https?:|mailto:)/.test(h)&&!h.includes('rizzaroberto.github.io'))track('link/'+(h.startsWith('mailto:')?'email':new URL(h).hostname+new URL(h).pathname).replace(/\/$/,''),'Link: '+(a.textContent.trim()||h))},true);
+function showText(on){if(on)track('text-version','Text version');
   if(on){hideWelcome();textview.classList.add('on');document.body.classList.add('textmode');textview.setAttribute('aria-hidden','false');textview.scrollTop=0;document.getElementById('backBtn').focus({preventScroll:true})}
   else{textview.classList.remove('on');document.body.classList.remove('textmode');textview.setAttribute('aria-hidden','true');cv.focus({preventScroll:true})}
 }
